@@ -280,6 +280,31 @@
       return this.muted;
     }
 
+    playChime(step = 0, bright = false) {
+      if (!this.ctx || !this.master || this.muted) return;
+      if (this.ctx.state === "suspended") this.ctx.resume();
+
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const baseFreq = scale[Math.abs(step) % scale.length];
+      const freqs = bright ? [baseFreq, baseFreq * 1.25, baseFreq * 1.5] : [baseFreq];
+      const now = this.ctx.currentTime;
+
+      freqs.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        const t0 = now + idx * 0.06;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(bright ? 0.16 : 0.12, t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + (bright ? 1.4 : 0.75));
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(t0);
+        osc.stop(t0 + 1.5);
+      });
+    }
+
     _scheduleBar() {
       if (!this.ctx || !this.master || this.muted) return;
       if (this.ctx.state === "suspended") this.ctx.resume();

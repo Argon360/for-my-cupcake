@@ -54,13 +54,14 @@
     })),
     _echoes: ["Dhirajjj ♥", "good morning", "did you eat?", "good night", "pal pal"],
 
-    render(canvas, t) {
+    render(canvas, t, state = {}) {
       canvas.clear("#08050e");
       canvas.addStarfield(t, 11, 0.016, [180, 165, 215]);
 
+      const boost = state.heartBoost || 0;
       const lub = Math.pow(Math.sin(Math.max(0, Math.sin(t * 2.7)) * Math.PI), 2);
       const dub = Math.pow(Math.sin(Math.max(0, Math.sin(t * 2.7 - 0.52)) * Math.PI), 4);
-      const pulse = 1.0 + 0.065 * lub + 0.035 * dub;
+      const pulse = 1.0 + 0.065 * lub + 0.035 * dub + 0.14 * boost;
 
       const aspectFit = Math.min(1.0, canvas.aspect * 1.12);
       const scale = 1.62 / (pulse * Math.max(0.54, aspectFit));
@@ -127,7 +128,7 @@
         const diff = Math.max(0, (nx * 0.52 + ny * 0.58 + nz * 0.78) / 1.106);
         const rim = Math.pow(Math.max(0, 1 - Math.abs(nz)), 2.2) * 0.42;
         const spec = Math.pow(Math.max(0, nz * 0.7 + ny * 0.5 + nx * 0.45), 14) * 0.45;
-        const lum = Math.min(1, Math.max(0.08, 0.16 + diff * 0.74 + rim + spec + 0.08 * lub));
+        const lum = Math.min(1, Math.max(0.08, 0.16 + diff * 0.74 + rim + spec + 0.08 * lub + 0.22 * boost));
 
         const ch = HEART_RAMP[Math.min(HEART_RAMP.length - 1, Math.floor(lum * HEART_RAMP.length))];
         canvas.chars[idx] = ch;
@@ -218,7 +219,7 @@
       letterSign: "— Always listening, Dhiraj",
     },
 
-    render(canvas, t) {
+    render(canvas, t, state = {}) {
       canvas.clear("#060914");
       canvas.addStarfield(t, 29, 0.02, [185, 200, 240]);
 
@@ -229,7 +230,8 @@
       const diyaX = -0.62 * spreadX;
       const diyaY = horizonY - 0.03;
       const flicker = 0.92 + 0.08 * Math.sin(t * 6.5) + 0.05 * Math.cos(t * 11.2);
-      const diyaRad = 0.22 * flicker;
+      const diyaBoost = 1.0 + Math.min(0.45, (state.progress?.[1] || 0) * 0.12);
+      const diyaRad = 0.22 * flicker * diyaBoost;
 
       for (let r = 0; r < canvas.rows; r++) {
         for (let c = 0; c < canvas.cols; c++) {
@@ -295,6 +297,19 @@
         canvas.drawText(horRow - 4 + i, diyaCol, seg, "rgb(185,132,68)", "center");
       });
       canvas.drawText(horRow - 1, diyaCol, "*", "rgb(255,218,115)", "center");
+
+      // Floating wish diyas spawned by tapping the waves
+      if (state.lanterns) {
+        state.lanterns.forEach((ln) => {
+          const fade = Math.sin((ln.age / ln.life) * Math.PI);
+          const lx = ln.x + 0.03 * Math.sin(t * 1.8 + ln.seed);
+          const ly = Math.max(horizonY + 0.04, ln.y - ln.age * 0.025);
+          const [lr, lc] = worldToCell(canvas, lx, ly);
+          const gold = `rgb(${Math.round(255 * fade)},${Math.round(205 * fade)},${Math.round(115 * fade)})`;
+          canvas.drawText(lr - 1, lc, "*", gold, "center");
+          canvas.drawText(lr, lc, "\\_/", `rgb(${Math.round(215 * fade)},${Math.round(130 * fade)},${Math.round(62 * fade)})`, "center");
+        });
+      }
     },
   };
 
@@ -346,12 +361,13 @@
       sway: 0.06 + ((i * 11) % 100) / 1200,
     })),
 
-    render(canvas, t) {
+    render(canvas, t, state = {}) {
       canvas.clear("#07090d");
       canvas.addStarfield(t, 37, 0.013, [190, 210, 195]);
 
       const localT = t % this.duration;
-      const bloom = Math.min(1, Math.max(0.12, localT / 6.5));
+      const hydrationBoost = (state.progress?.[2] || 0) * 0.28;
+      const bloom = Math.min(1, Math.max(0.14, localT / 6.5 + hydrationBoost));
       const easeBloom = 1 - Math.pow(1 - bloom, 3);
       const fitScale = Math.min(1, canvas.aspect * 1.25);
 
@@ -434,6 +450,17 @@
           }
         });
       }
+
+      // Interactive water bursts poured by tapping
+      if (state.waterDrops) {
+        state.waterDrops.forEach((wd) => {
+          const fade = 1 - wd.age / wd.life;
+          const [r, c] = worldToCell(canvas, wd.x, wd.y + wd.age * wd.vy);
+          if (r >= 2 && r < canvas.rows - 4) {
+            canvas.setCell(r, c, wd.age > 0.35 ? ":" : "|", `rgb(${Math.round(125 * fade)},${Math.round(215 * fade)},${Math.round(255 * fade)})`);
+          }
+        });
+      }
     },
   };
 
@@ -492,11 +519,12 @@
       y: -0.21 + ((i * 53) % 100) / 400,
     })),
 
-    render(canvas, t) {
+    render(canvas, t, state = {}) {
       canvas.clear("#0b0710");
       canvas.addStarfield(t, 44, 0.014, [230, 185, 210]);
 
-      const bob = 0.025 * Math.sin(t * 2.0);
+      const bounce = state.cupcakeBounce || 0;
+      const bob = 0.025 * Math.sin(t * 2.0) - bounce * 0.09;
       const fitScale = Math.min(1, canvas.aspect * 1.25);
       const tiers = [
         [0, 0.02 + bob, 0.41 * fitScale, 0.14],
@@ -587,11 +615,21 @@
           const [r, c] = worldToCell(canvas, nx, ny);
           canvas.drawText(r, c, note, colRgb, "center");
         } else if (idx < 3) {
-          const ny = 0.56 + idx * 0.08;
+          const ny = 0.54 + idx * 0.06;
           const [r, c] = worldToCell(canvas, 0, ny);
           canvas.drawText(r, c, note, colRgb, "center");
         }
       });
+
+      // Playful 15% Permitted Irritation Meter right under the cupcake
+      const taps = Math.min(3, state.progress?.[3] || 0);
+      const pct = taps * 5;
+      const filled = "#".repeat(taps * 4);
+      const empty = "-".repeat(12 - taps * 4);
+      const meterRow = Math.min(canvas.rows - 8, Math.round(((0.48 + 1.0) * 0.5) * canvas.rows));
+      const meterColor = taps >= 3 ? "rgb(255,155,190)" : "rgb(235,205,220)";
+      const meterLabel = taps >= 3 ? `Bub Meter: [${filled}] 15% MAX ♥` : `Bub Meter: [${filled}${empty}] ${pct}%/15%`;
+      canvas.drawText(meterRow, Math.floor(canvas.cols / 2), meterLabel, meterColor, "center");
     },
   };
 
@@ -626,13 +664,14 @@
       letterSign: "— Jo khatm ho kisi jagah, yeh aisa silsila nahi... Always yours, Dhiraj",
     },
 
-    render(canvas, t) {
+    render(canvas, t, state = {}) {
       canvas.clear("#06050e");
       canvas.addStarfield(t, 99, 0.025, [210, 195, 245]);
 
       const spread = Math.min(1, canvas.aspect * 1.15);
-      const orbitRx = 0.60 * spread * (0.78 + 0.22 * (0.5 + 0.5 * Math.cos(t * 0.45)));
-      const orbitRy = 0.42;
+      const pull = Math.max(0.32, 1.0 - (state.harmonyBoost || 0) * 0.55 - Math.min(3, state.progress?.[4] || 0) * 0.08);
+      const orbitRx = 0.60 * spread * pull * (0.78 + 0.22 * (0.5 + 0.5 * Math.cos(t * 0.45)));
+      const orbitRy = 0.42 * pull;
       const ang = t * 1.05;
       const stars = [
         { x: Math.cos(ang) * orbitRx, y: Math.sin(ang) * orbitRy, rgb: [255, 145, 185], label: "Shruti" },

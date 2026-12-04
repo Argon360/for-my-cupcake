@@ -18,10 +18,16 @@
   <div class="scrim scrim-top" aria-hidden="true"></div>
   <div class="scrim scrim-bottom" aria-hidden="true"></div>
 
-  <!-- Top poetic chapter header -->
+  <!-- Top poetic chapter header + Memory Jar pill -->
   <header id="chapter-header" class="chapter-header">
-    <div id="chapter-title" class="chapter-title">CHAPTER I · The Girl Who Felt Like Home</div>
+    <div class="header-top-row">
+      <div id="chapter-title" class="chapter-title">CHAPTER I · The Girl Who Felt Like Home</div>
+      <button id="btn-memory-jar" class="memory-jar" type="button" title="Your collected moments">
+        <span id="jar-count">0 / 5 ♥</span>
+      </button>
+    </div>
     <div id="chapter-couplet" class="chapter-couplet">"Ek ajnabee haseena se, yun mulaqat ho gayi..."</div>
+    <div id="quest-hint" class="quest-hint">Tap the heart 3 times to make it glow</div>
   </header>
 
   <!-- Bottom typewriter quote + interactive control dock -->
@@ -40,8 +46,9 @@
       <button id="btn-letter" class="ctrl-btn ctrl-pill" type="button" title="Read letter (L)">Read Letter</button>
       <button id="btn-pause" class="ctrl-btn" type="button" title="Pause / Resume (Space)">⏸</button>
       <button id="btn-mute" class="ctrl-btn" type="button" title="Mute / Unmute (M)">♪</button>
+      <button id="btn-secret" class="ctrl-btn ctrl-pill secret-pill hidden" type="button" title="Secret Note Unlocked">Secret ♥</button>
     </nav>
-    <div class="hint-line">Click or drag anywhere for starlight · Swipe or use ← → to explore</div>
+    <div class="hint-line">Tap/drag for starlight · Complete each chapter's little ritual to unlock a secret ♥</div>
   </footer>
 
   <!-- Welcome curtain (unlocks Web Audio cleanly on tap/click) -->
@@ -75,6 +82,33 @@
       </div>
     </div>
   </section>
+
+  <!-- Secret 5/5 Keepsake Modal -->
+  <section id="secret-modal" class="letter-modal hidden" role="dialog" aria-modal="true" aria-labelledby="secret-modal-title">
+    <div class="letter-card secret-card">
+      <div class="letter-card-head">
+        <div>
+          <p class="letter-kicker">5 / 5 MOMENTS COLLECTED ♥</p>
+          <h2 id="secret-modal-title" class="letter-title">A Little Promise For My Cupcake</h2>
+          <p class="letter-couplet">"Jo khatm ho kisi jagah, yeh aisa silsila nahi..."</p>
+        </div>
+        <button id="btn-close-secret" class="close-btn" type="button" aria-label="Close secret note">✕</button>
+      </div>
+      <div class="letter-body">
+        <p>You found every little moment hidden across our sky, Shruti.</p>
+        <p>Whether you're having an effortless day, an overthinking night, or one of those mornings where we're acting like two absolute idiots — remember that you never have to shrink yourself, over-explain your feelings, or carry everything alone anymore.</p>
+        <p>I'm right here: to listen when things are heavy, to bring you water, to lose at yoga beside you, to stay comfortably inside (or slightly past) our 15% irritation allowance, and to keep choosing you — calmly, patiently, and honestly.</p>
+        <p class="letter-sign">— Always yours, Dhiraj (Bub) ♥</p>
+      </div>
+      <div class="letter-footer">
+        <button id="btn-replay-game" class="ctrl-btn ctrl-pill" type="button">Reset Moments</button>
+        <button id="btn-fireworks" class="enter-btn fireworks-btn" type="button">Launch Starlight Celebration ♥</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast notification for unlocked moments -->
+  <div id="moment-toast" class="moment-toast hidden" role="status" aria-live="polite"></div>
 
   <script src="js/engine.js"></script>
   <script src="js/chapters.js"></script>
