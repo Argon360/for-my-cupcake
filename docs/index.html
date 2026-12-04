@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Home For Shruti ♥</title>
+  <meta name="description" content="An interactive ASCII art love letter for Shruti (Cupcake) from Dhiraj (Bub)." />
+  <meta name="theme-color" content="#07060f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="ascii-canvas" aria-label="Animated ASCII art canvas"></canvas>
+
+  <!-- Subtle readability scrims -->
+  <div class="scrim scrim-top" aria-hidden="true"></div>
+  <div class="scrim scrim-bottom" aria-hidden="true"></div>
+
+  <!-- Top poetic chapter header -->
+  <header id="chapter-header" class="chapter-header">
+    <div id="chapter-title" class="chapter-title">CHAPTER I · The Girl Who Felt Like Home</div>
+    <div id="chapter-couplet" class="chapter-couplet">"Ek ajnabee haseena se, yun mulaqat ho gayi..."</div>
+  </header>
+
+  <!-- Bottom typewriter quote + interactive control dock -->
+  <footer class="bottom-dock">
+    <p id="quote-line" class="quote-line"></p>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <nav class="controls-bar" aria-label="Experience controls">
+      <button id="btn-prev" class="ctrl-btn" type="button" title="Previous chapter (←)">←</button>
+      <div id="chapter-dots" class="chapter-dots" role="tablist" aria-label="Chapters"></div>
+      <button id="btn-next" class="ctrl-btn" type="button" title="Next chapter (→)">→</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button id="btn-letter" class="ctrl-btn ctrl-pill" type="button" title="Read letter (L)">Read Letter</button>
+      <button id="btn-pause" class="ctrl-btn" type="button" title="Pause / Resume (Space)">⏸</button>
+      <button id="btn-mute" class="ctrl-btn" type="button" title="Mute / Unmute (M)">♪</button>
+    </nav>
+    <div class="hint-line">Click or drag anywhere for starlight · Swipe or use ← → to explore</div>
+  </footer>
+
+  <!-- Welcome curtain (unlocks Web Audio cleanly on tap/click) -->
+  <section id="welcome-curtain" class="welcome-curtain" role="dialog" aria-modal="true" aria-labelledby="welcome-heading">
+    <div class="welcome-card">
+      <p class="welcome-kicker">FOR SHRUTI · CUPCAKE · SHANTI</p>
+      <h1 id="welcome-heading" class="welcome-heading">The Girl Who Felt Like Home</h1>
+      <p class="welcome-note">
+        A quiet little universe made of text characters, starlight, and everything I wanted you to remember — on good days, tired days, and every ordinary day in between.
+      </p>
+      <button id="btn-enter" class="enter-btn" type="button">Open Your Sky ♥</button>
+      <p class="welcome-sub">Best experienced with sound on · Made with love by Dhiraj (Bub)</p>
+    </div>
+  </section>
+
+  <!-- Velvet Letter Reader Modal -->
+  <section id="letter-modal" class="letter-modal hidden" role="dialog" aria-modal="true" aria-labelledby="letter-modal-title">
+    <div class="letter-card">
+      <div class="letter-card-head">
+        <div>
+          <p id="letter-modal-kicker" class="letter-kicker">CHAPTER I</p>
+          <h2 id="letter-modal-title" class="letter-title">The Girl Who Felt Like Home</h2>
+          <p id="letter-modal-couplet" class="letter-couplet"></p>
+        </div>
+        <button id="btn-close-letter" class="close-btn" type="button" aria-label="Close letter">✕</button>
+      </div>
+      <div id="letter-body" class="letter-body"></div>
+      <div class="letter-footer">
+        <button id="btn-letter-prev" class="ctrl-btn ctrl-pill" type="button">← Previous Letter</button>
+        <button id="btn-letter-next" class="ctrl-btn ctrl-pill" type="button">Next Letter →</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/engine.js"></script>
+  <script src="js/chapters.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
